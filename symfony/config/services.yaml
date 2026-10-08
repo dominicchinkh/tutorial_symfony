@@ -233,6 +233,10 @@ services:
 #             autowire: true
 #             autoconfigure: true
 
+# When loading a configuration file, Symfony first processes all imported files in the order they are listed 
+# under the imports key. After all imports are processed, it then processes the parameters and services defined 
+# directly in the current file
+
 imports:
     - { resource: 'legacy_config.php' }
 

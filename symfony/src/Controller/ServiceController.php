@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -15,6 +16,11 @@ use Symfony\Component\Routing\Attribute\Route;
 class ServiceController extends AbstractController
 {
     public function __construct(
+
+        // Whenever you need to access the current request in a service, inject the 
+        // RequestStack service and get the request from it:
+        private RequestStack $requestStack,
+        
         private ServiceService $service,
     ) {
     }
