@@ -1,0 +1,14 @@
+# parameters:
+#     app.locale: 'es'
+
+# services:
+#     app.text_formatter:
+#         class: App\Formatter\TextFormatter
+
+#     app.message_generator:
+#         class: App\Service\MessageGenerator
+#         arguments:
+#             - '@app.text_formatter'
+#             - '%app.locale%'
+#         calls:
+#             - [setLogger, ['@app.text_formatter']]
