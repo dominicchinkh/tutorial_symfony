@@ -83,6 +83,8 @@ class Kernel extends BaseKernel implements EventSubscriberInterface, CompilerPas
 
         /* 
          *   // Register all classes in /src/ as service
+         *   //   'App\\' is the root PHP namespace configured in composer.json (usually "App\\": "src/").
+         * 
          *   $container->services()
          *       ->load('App\\', __DIR__.'/*')
          *       ->autowire()

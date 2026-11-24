@@ -1,6 +1,33 @@
+# Doctrine Migrations: versioned schema changes (CREATE TABLE, ALTER, …)
+# applied with bin/console doctrine:migrations:migrate. Each migration is
+# a PHP class under migrations/, named VersionYYYYMMDDHHMMSS, with up()
+# and down(). The bundle finds those classes from the map below. It loads
+# each file itself; Composer does not.
+# https://symfony.com/bundles/DoctrineMigrationsBundle/current/index.html
 doctrine_migrations:
+    # Namespace => directory. The key is the namespace declared in each
+    # migration file; the value is the directory the bundle scans. At least
+    # one pair is required. Further pairs can point at other directories.
+    # %kernel.project_dir% is this Symfony project root (the directory that
+    # contains composer.json), so the path below is migrations/.
+    #
+    # The namespace is arbitrary. It must be one Composer does not autoload.
+    # composer.json maps only App\ to src/, and migrations/ is outside src/,
+    # so DoctrineMigrations stays out of the autoloader. The bundle then
+    # require_once's a file only when a migrate, status, or diff command
+    # needs that version.
+    #
+    # App\Migrations inside src/Migrations would be autoloaded with the rest
+    # of App\. class_exists() during those commands would load the classes
+    # through Composer, and the bundle's own include can then hit
+    # "Cannot declare class …, because the name is already in use" when the
+    # same class is defined a second time. A classmap dump
+    # (composer dump-autoload -o) makes that collision reliable.
     migrations_paths:
-        # namespace is arbitrary but should be different from App\Migrations
-        # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
+
+    # Profiler panel that compares migration files with the
+    # doctrine_migration_versions table and shows whether the database is
+    # behind. That comparison queries the database on every profiled
+    # request, so the panel stays off. false is already the bundle default.
     enable_profiler: false

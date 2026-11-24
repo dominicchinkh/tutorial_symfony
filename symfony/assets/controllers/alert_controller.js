@@ -1,3 +1,9 @@
+// Attached in templates/components/Alert.html.twig via data-controller="alert".
+// That template is the Twig component for src/Twig/Components/Alert.php.
+// Rendered from:
+// - templates/template/component/index.html.twig
+// - templates/components/SuccessAlert.html.twig
+
 import { Controller } from '@hotwired/stimulus';
 
 import { getComponent } from '@symfony/ux-live-component';

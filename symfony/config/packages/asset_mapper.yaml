@@ -1,10 +1,34 @@
+# AssetMapper serves CSS, JavaScript, and other files without a Node build
+# (no Webpack or Vite). Directories listed here are scanned, fingerprinted,
+# and exposed under /assets/. Reference a file by its logical path — the path
+# relative to a mapped directory — e.g. asset('images/logo.png') for
+# assets/images/logo.png. JavaScript entrypoints are wired through
+# importmap.php and the importmap() Twig function.
+# See https://symfony.com/doc/current/frontend/asset_mapper.html
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
+        # Directories, relative to the project root, whose files are publicly
+        # mapped. A path can also be namespaced so its logical paths get a
+        # prefix:
+        #
+        #   'vendor/some/package/assets': 'some-package'
+        #
+        # Files in that directory are then addressed as some-package/file.js.
         paths:
             - assets/
+
+        # What to do when JavaScript or CSS imports a file that is not in any
+        # mapped path (e.g. import './missing.js', or a relative import that
+        # omits the .js extension):
+        #   strict — throw, so a broken import fails immediately
+        #   warn   — log a warning and continue
+        #   ignore — leave the import unchanged
+        # strict outside production so missing imports show up while developing.
         missing_import_mode: strict
 
+# Loaded only when APP_ENV=prod. A missing import logs a warning instead of
+# aborting asset-map:compile, so a deploy is not blocked by an unresolved
+# import. The warning still means that import will not resolve in the browser.
 when@prod:
     framework:
         asset_mapper:

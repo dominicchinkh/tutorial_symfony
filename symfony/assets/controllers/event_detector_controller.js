@@ -1,14 +1,11 @@
+// Used by templates/components/Button/EventEmitter.html.twig
+// via stimulus_controller('event_detector').
+
+// Rendered from templates/template/component/index.html.twig
+// as <twig:Button:EventEmitter /> (src/Twig/Components/Button/EventEmitter.php).
+
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * This is an example Stimulus controller!
- *
- * Any element with a data-controller="hello" attribute will cause
- * this controller to be executed. The name "hello" comes from the filename:
- * hello_controller.js -> "hello"
- *
- * Delete this file or adapt it for your use!
- */
 export default class extends Controller {
 
     initialize() {

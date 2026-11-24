@@ -1,5 +1,11 @@
 <?php
 
+// Loaded by config/services.yaml as env(PHP_FILE) and stored in the php_file
+// parameter via '%env(require:PHP_FILE)%'. 
+
+// Read in src/Controller/ConfigurationController.php as the env(require:FOO) demo
+// ($this->getParameter('php_file')).
+
 return [
     'type'           => 'service_account',
     'project_id'     => $_ENV['GOOGLE_PROJECT_ID'] ?? 'my-project-id',

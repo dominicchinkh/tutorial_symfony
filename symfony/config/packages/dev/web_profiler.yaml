@@ -1,8 +1,27 @@
+# Loaded only when APP_ENV=dev (config/packages/dev/). The Web Debug
+# Toolbar and the profiler storage are off in prod and test.
+#
+# Two bundles share this file:
+#   web_profiler.*   WebProfilerBundle — the toolbar and redirect screen
+#   framework.profiler.*  FrameworkBundle — what data gets collected
+# https://symfony.com/doc/current/reference/configuration/web_profiler.html
+# https://symfony.com/doc/current/reference/configuration/framework.html#profiler
+
 web_profiler:
+    # Show the black debug toolbar at the bottom of HTML responses.
+    # false hides it; profiler data is still stored and available at /_profiler.
     toolbar: false
+
+    # true replaces a redirect with an intermediate page that shows the
+    # profiler and a link to continue. false lets redirects happen normally.
     intercept_redirects: false
 
 framework:
     profiler:
+        # true stores a profile only when the request throws an exception.
+        # false profiles every request.
         only_exceptions: false
+
+        # true records serializer normalize/denormalize calls for the
+        # Serializer panel. Off by default because it adds overhead.
         collect_serializer_data: true

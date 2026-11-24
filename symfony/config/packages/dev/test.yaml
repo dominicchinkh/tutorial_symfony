@@ -1,3 +1,20 @@
+# Loaded only when APP_ENV=dev. Nothing imports this path by name.
+#
+# App\Kernel (src/Kernel.php, started from public/index.php) uses
+# MicroKernelTrait, which globs every file under config/packages/<env>/:
+#
+#   $container->import($configDir.'/{packages}/'.$this->environment.'/*.{php,yaml,yml}');
+#
+# The standalone microkernel in index.php does the same import. The
+# directory name selects the environment; the filename test.yaml is
+# arbitrary and is not the test environment.
+#
+# Load order (later files overwrite app.parameter.value):
+#   1. config/packages/test.yaml          (base, then its when@dev block)
+#   2. this file
+#   3. config/services.yaml
+#   4. config/services_dev.yaml           (wins in dev)
+
 parameters:
     app.parameter:
         value: 'in config/packages/dev/test.yaml'

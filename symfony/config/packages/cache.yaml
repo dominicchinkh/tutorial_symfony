@@ -1,19 +1,68 @@
+# Application data cache: computed values and query results, stored as
+# key/value items in pools (PSR-6 and the Cache Contracts). Inject
+# Symfony\Contracts\Cache\CacheInterface to receive the cache.app pool.
+#
+# Two pools always exist, even with everything below left commented out:
+#   cache.app     general-purpose data. It should outlive a deploy.
+#   cache.system  Symfony metadata (serializer, validator, property info).
+#                 Contents come from source code and are rebuilt on deploy.
+#                 Default adapter is cache.adapter.system (filesystem, with
+#                 APCu chained in front when the extension is loaded).
+#
+# The compiled container under var/cache/<env> and the HTTP response cache
+# are separate mechanisms.
+# https://symfony.com/doc/current/cache.html
+# https://symfony.com/doc/current/reference/configuration/framework.html#cache
 framework:
     cache:
-        # Unique name of your app: used to compute stable namespaces for cache keys.
+        # Mixed into the hash Symfony puts in front of every cache key, so
+        # apps that share one Redis or APCu store do not overwrite each
+        # other's items.
+        #
+        # The default seed is _%kernel.project_dir%.%kernel.container_class%,
+        # for example
+        # _/var/www/releases/20241124/symfony.App_KernelProdContainer.
+        # Symfony hashes that string and prefixes every key in every pool.
+        #
+        # The default isolates apps, and it also isolates releases. Atomic
+        # deploys (Deployer, Capistrano) put each release in a new directory,
+        # so the seed changes and the new release computes a different
+        # prefix. Lookups miss the previous release's items. Those items stay
+        # in the backend until they expire; they are unreachable. cache.app
+        # should outlive a deploy. cache.system is rebuilt from source on
+        # deploy, so losing it is harmless.
+        #
+        # Set a fixed string when cache.app items should carry over: the same
+        # value on every server that shares the backend, a different value
+        # per application, and a different value per environment when they
+        # share a backend. The value below is a placeholder.
         #prefix_seed: your_vendor_name/app_name
 
-        # The "app" cache stores to the filesystem by default.
-        # The data in this cache should persist between deploys.
-        # Other options include:
+        # Adapter service id for the cache.app pool. The default,
+        # cache.adapter.filesystem, writes under
+        # %kernel.share_dir%/pools/app. share_dir follows the cache dir
+        # (var/cache/<env>) unless APP_SHARE_DIR points somewhere else, so
+        # cache:clear removes these files unless that variable is set.
+        # A shared adapter such as Redis keeps one copy for every app server.
 
-        # Redis
+        # Redis. default_redis_provider is the DSN, or a service id, used by
+        # every Redis pool that does not set its own provider. The built-in
+        # default is already redis://localhost.
         #app: cache.adapter.redis
         #default_redis_provider: redis://localhost
 
-        # APCu (not recommended with heavy random-write workloads as memory fragmentation can cause perf issues)
+        # APCu stores items in shared memory on this machine. They disappear
+        # when PHP-FPM restarts, and other servers cannot see them. Heavy
+        # random writes fragment that memory and slow APCu down.
         #app: cache.adapter.apcu
 
-        # Namespaced pools use the above "app" backend by default
+        # Extra pools. The key becomes a service id; inject it with
+        # #[Target('my.dedicated.cache')] on a CacheInterface argument.
+        # null (or omitting adapter) uses the cache.app adapter above.
+        # Each pool has its own key namespace, so the same key in two pools
+        # does not collide. The names cache.app and cache.system are reserved.
+        # config/packages/doctrine.yaml registers doctrine.result_cache_pool
+        # (cache.app) and doctrine.system_cache_pool (cache.system) when
+        # APP_ENV=prod.
         #pools:
             #my.dedicated.cache: null

@@ -73,6 +73,16 @@ class ConfigurationController extends AbstractController
                 "data" => $this->getParameter('auth_file')
             ],
 
+            // env(require:FOO) demo. configuration is sample text for the JSON 
+            // response: env(PHP_FILE) sets a path to a PHP file, and
+            // php_file: '%env(require:PHP_FILE)%' tells Symfony to require that
+            // file and store its return value as the php_file parameter.
+            
+            // data is the live value from $this->getParameter('php_file'), which
+            // services.yaml builds by requiring config/env_var_processor/auth.php.
+            // The path in the sample string, config/.runtime-evaluated.php, is
+            // placeholder text.
+
             "env(require:FOO)" => [
                 "configuration" => [
                     "env(PHP_FILE): '%kernel.project_dir%/config/.runtime-evaluated.php'",

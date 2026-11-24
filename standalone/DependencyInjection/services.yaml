@@ -12,3 +12,20 @@
 #             - '%app.locale%'
 #         calls:
 #             - [setLogger, ['@app.text_formatter']]
+
+    #--------
+    # calls:
+
+    # Under the hood, once Symfony creates your MessageGenerator object, it immediately
+    # executes: $messageGenerator->setLogger($textFormatterService);
+
+    #-------
+    # Alias
+
+    # The "app.text_formatter" service will be injected when
+    # an App\Formatter\TextFormatter type-hint is detected:
+    # App\Formatter\TextFormatter: '@app.text_formatter'
+
+    # In YAML, you can also use a shortcut to alias a service:
+    # app.text_formatter: '@App\Formatter\TextFormatter'
+
