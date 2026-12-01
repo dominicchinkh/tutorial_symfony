@@ -1,27 +1,38 @@
 security:
+    # Hashing algorithm used for user passwords.
+    # 'auto' lets Symfony pick the best available algorithm and migrate hashes over time.
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
+    # Where users are loaded from. Currently an empty in-memory provider (no users defined);
+    # replace with an entity provider once a User class exists.
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
         users_in_memory: { memory: null }
 
+    # Firewalls define how requests are authenticated. The first matching firewall wins.
     firewalls:
+        # Disables security for dev tools and static assets so they are always accessible.
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
+
+        # Catch-all firewall for every other request.
         main:
+            # Defer loading the user from the session until security is actually needed.
             lazy: true
             provider: users_in_memory
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
 
+            # Allow privileged users to impersonate others (e.g. via ?_switch_user=username).
             # https://symfony.com/doc/current/security/impersonating_user.html
             # switch_user: true
 
+    # URL-based authorization rules. Uncomment and adapt to restrict access by role.
     # Note: Only the *first* matching rule is applied
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }

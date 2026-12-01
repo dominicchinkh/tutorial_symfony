@@ -1,11 +1,16 @@
+# Twig configuration.
+# Reference: https://symfony.com/doc/current/reference/configuration/twig.html
 twig:
+    # Global variables available in every Twig template, e.g. {{ ga_tracking }}.
     globals:
+        # Google Analytics tracking ID (placeholder value; replace with the real ID).
         ga_tracking: 'UA-xxxxx-x'
 
         # Twig global variables can also reference services from the service container.
         # The value is the service's id prefixed with '@'
 
         # Note: The main drawback is that these services are not loaded lazily
+        # Exposes the App\Generator\CsrfToken service to templates as {{ csrf_token }}.
         csrf_token: '@App\Generator\CsrfToken'
 
     # Template Namespaces
@@ -22,5 +27,7 @@ twig:
     # directory. In that case, the order in which paths are added is important
     # because Twig will start looking for templates from the first defined path.
     paths:
+        # Email templates, referenced as @email/...
         'email/default/templates': 'email'
+        # Backend/admin templates, referenced as @admin/...
         'backend/templates': 'admin'

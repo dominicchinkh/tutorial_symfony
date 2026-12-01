@@ -1,3 +1,5 @@
+# Router configuration for the FrameworkBundle.
+# See https://symfony.com/doc/current/routing.html
 framework:
     router:
         # Configure how to generate URLs in non-HTTP contexts, such as CLI commands.
@@ -5,10 +7,16 @@ framework:
         # default_uri: '%env(DEFAULT_URI)%'
 
         # This tells FrameworkBundle where your main routes file lives
+        # (%kernel.project_dir% resolves to the Symfony project root).
         resource: '%kernel.project_dir%/config/routes.php'
+        # Routes are defined in PHP rather than YAML or attributes-only loading.
         type: php
 
+# Production-only overrides.
 when@prod:
     framework:
         router:
+            # Do not throw when a URL cannot be generated because of a missing or
+            # invalid parameter (null = generate the best-effort URL silently).
+            # Keeps production pages from failing on a bad link.
             strict_requirements: null

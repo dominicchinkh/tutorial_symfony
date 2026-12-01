@@ -1,9 +1,115 @@
+# NelmioApiDocBundle: builds an OpenAPI document from the application's
+# routes and serves it at the paths in config/routes/nelmio_api_doc.yaml
+# (/api/doc is the Swagger UI, /api/doc.json is the spec).
+# https://symfony.com/bundles/NelmioApiDocBundle/current/index.html
 nelmio_api_doc:
+    # Base OpenAPI document. Paths, parameters, and schemas generated
+    # from controllers are merged onto this. Keys are OpenAPI keys and
+    # are passed through as written (info, servers, components,
+    # security, tags, and the rest of the OpenAPI object).
+    # https://spec.openapis.org/oas/v3.1.0.html#openapi-object
     documentation:
+        # OpenAPI Info Object. Swagger UI prints these three fields at
+        # the top of /api/doc. version is the version of this API.
+        # https://spec.openapis.org/oas/v3.1.0.html#info-object
         info:
             title: My App
             description: This is an awesome app!
             version: 1.0.0
-    areas: # to filter documented areas
+
+    # Which routes are written into the spec. path_patterns with no
+    # area name is the default area: the config normalizer wraps this
+    # block as areas.default, and /api/doc reads that area. A second
+    # area is a sibling key (internal, for example) with its own
+    # path_patterns, and a second UI route selects it with the area
+    # default.
+    #
+    # A route is written into an area only when every filter below
+    # accepts it. This file sets path_patterns. The other four stay
+    # at their defaults.
+    #
+    # path_patterns. Each entry is a regular expression, and one
+    # match is enough. Nelmio runs
+    # preg_match('{'.$pattern.'}', $route->getPath()). The braces
+    # are the delimiter PHP uses to see where the expression starts
+    # and ends. Nelmio adds them, so the YAML holds the expression
+    # on its own, written ^/api. An unescaped } inside the
+    # expression closes that delimiter, the pattern fails to
+    # compile, and the route is left out. A Symfony placeholder
+    # therefore has to be escaped: the path /random/{limit} is
+    # matched by ^/random/\{limit\}$. The text compared is the path
+    # stored on the route, placeholders included. A request for
+    # /random/3 is still seen as /random/{limit}. An empty list
+    # accepts every path. The pattern in this file is explained on
+    # the entry below.
+    #
+    # host_patterns. The same kind of list, compared with the host
+    # requirement stored on the route (host: on #[Route], or the
+    # host key in a routing file). A route with no host requirement
+    # stores an empty string and answers on every hostname.
+    #
+    #     #[Route('/random/{limit}', name: 'random_number', host: 'api.example.com')]
+    #
+    # host_patterns: ['^api\.example\.com$'] keeps random_number.
+    # configuration-json-env has no host requirement, stores '', and
+    # fails that pattern. The list is empty here, so both routes
+    # pass.
+    #
+    # name_patterns. Compared with the route name. Symfony joins a
+    # class-level name and a method name, so this action is named
+    # configuration-json-env:
+    #
+    #     #[Route('/configuration', name: 'configuration-')]
+    #     class ConfigurationController
+    #     {
+    #         #[Route('/json-env', name: 'json-env', methods: ['GET'])]
+    #         public function getJsonEnv(): Response
+    #     }
+    #
+    # name_patterns: ['^configuration-'] keeps that route.
+    # random_number fails it. The list is empty here, so every
+    # route name passes.
+    #
+    # with_attribute. false. This filter accepts every route.
+    # #[Areas] is read only when the flag is true. The controller
+    # method is checked first; when the method has no #[Areas], the
+    # class attribute is used. The list has to contain the area
+    # being built, which is default for /api/doc:
+    #
+    #     use Nelmio\ApiDocBundle\Attribute\Areas;
+    #
+    #     #[Areas(['default'])]
+    #     class ConfigurationController
+    #     {
+    #     }
+    #
+    # The path, host, and name filters still have to accept the
+    # route. A controller that cannot be reflected is left out.
+    #
+    # disable_default_routes. false. The path and the HTTP methods
+    # from the route are written into the spec when the controller
+    # method carries no OpenAPI attribute. true keeps a route only
+    # when that method has an attribute extending
+    # OpenApi\Annotations\AbstractAnnotation whose class is in
+    # OpenApi\Attributes, OpenApi\Annotations, or
+    # Nelmio\ApiDocBundle\Attribute. On the method, #[OA\Response],
+    # #[Model], #[Security], and #[Operation] qualify. #[Route],
+    # #[Areas], and #[Ignore] do not, and an OpenAPI attribute
+    # placed on the class is ignored for this check. A controller
+    # that cannot be reflected is left out.
+    areas:
         path_patterns:
-            - ^/(?!(api/doc|_error|_wdt|_profiler)) # Accepts routes under /api except /api/doc
+            # Every path that starts with /, except the documentation
+            # routes and the Symfony dev routes. (?!…) is a negative
+            # lookahead: the characters after / must not begin with
+            # api/doc, _error, _wdt, or _profiler.
+            #
+            # Dropped: /api/doc and /api/doc.json (the UI and the spec
+            # from the routes file; api/doc is a prefix, so a path such
+            # as /api/documentation is dropped too), plus /_error,
+            # /_wdt, and /_profiler.
+            #
+            # An empty path_patterns list documents every route. The
+            # bundle recipe ships ^/api(?!/doc$), which keeps only
+            # paths under /api and still drops /api/doc.
+            - ^/(?!(api/doc|_error|_wdt|_profiler))

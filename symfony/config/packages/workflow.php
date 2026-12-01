@@ -16,6 +16,9 @@ return App::config([
         'workflows' => [
             'pull_request' => [
 
+                // Custom validators run when the workflow definition is built, so an invalid
+                // definition fails early instead of at runtime. PullRequestValidator throws
+                // an InvalidDefinitionException if the workflow has no `title` metadata.
                 'definition_validators' => [
                     PullRequestValidator::class,
                 ],
@@ -26,6 +29,9 @@ return App::config([
                     'title' => 'Pull Request Workflow',
                 ],
 
+                // A "state_machine" allows the object to be in only one place at a time (e.g. a pull
+                // request is either Coding or Review, never both). The alternative type, "workflow",
+                // allows an object to be in several places at once.
                 'type' => 'state_machine',
 
                 // Setting the audit_trail.enabled option to true makes the application generate 
@@ -131,13 +137,21 @@ return App::config([
                 // 'events_to_dispatch' => []
             ],
             'make_table' => [
+                // "workflow" (unlike "state_machine") lets an object be in several places at once,
+                // which is needed here: after "start" the table is building legs, building the top
+                // and running the stopwatch in parallel. The weighted "start" and "join" transitions
+                // produce/consume multiple tokens (4 legs, 1 top, 1 stopwatch) in those places.
                 'type' => 'workflow',
+
                 'marking_store' => [
                     'type' => 'method',
                     'property' => 'marking',
                 ],
+
                 'supports' => [TableProject::class],
+
                 'initial_marking' => TableProjectState::Init,
+
                 'places' => [
                     TableProjectState::Init,
                     TableProjectState::PrepareLeg,
@@ -147,6 +161,7 @@ return App::config([
                     TableProjectState::TopCreated,
                     TableProjectState::Finished,
                 ],
+                
                 'transitions' => [
                     'start' => [
                         'from' => TableProjectState::Init,

@@ -1,53 +1,148 @@
+# Monolog records what the application logs. A record has a level
+# (debug, info, notice, warning, error, critical, alert, emergency),
+# a channel, and a message. A channel is a name that groups records,
+# such as request, doctrine, event, or deprecation. Each handler below
+# accepts records at or above its level on the channels it lists, and
+# writes them somewhere. A record is offered to every handler that
+# accepts it.
+#
+# when@dev, when@test, and when@prod load only for that APP_ENV.
+# https://symfony.com/doc/current/logging.html
+# https://symfony.com/doc/current/reference/configuration/monolog.html
 monolog:
+    # Extra channel names. app always exists. Others appear when a
+    # service is tagged monolog.logger with a channel attribute.
+    # Naming deprecation makes Symfony log deprecation notices on that
+    # channel, at info, so the handlers below can route them.
     channels:
-        - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - deprecation
 
+# APP_ENV=dev. Records are written as they are logged. The file is
+# var/log/dev.log. bin/console also prints a subset on the terminal.
 when@dev:
     monolog:
         handlers:
+            # Appends to a file. kernel.logs_dir is the project's var/log
+            # directory. kernel.environment is the APP_ENV name, so this
+            # path is var/log/dev.log.
+            #
+            # level is a minimum. debug accepts every level.
+            #
+            # channels picks channels for this handler. A leading !
+            # drops that channel. A bare name keeps only that channel.
+            # !event drops the event channel. While the kernel is in
+            # debug, that channel records every dispatched event.
             main:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
                 channels: ["!event"]
+
+            # Prints on the terminal while a console command runs, on
+            # the command's error output, and stays idle for an HTTP
+            # request. Verbosity decides which levels appear:
+            #
+            #   (default)  warning and above
+            #   -v         notice and above
+            #   -vv        info and above
+            #   -vvv       debug and above
+            #
+            # process_psr_3_messages false leaves {placeholders} in the
+            # message. The console formatter fills each one from the
+            # context array and colors the value.
+            #
+            # !event and !doctrine keep dispatched events and SQL off
+            # the terminal. !console drops the console channel: the
+            # console component logs its own errors there, and the
+            # command already prints those errors.
             console:
                 type: console
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine", "!console"]
 
+# APP_ENV=test. Records sit in a buffer and are written only after an
+# error. A passing test adds no lines. A failing one keeps the records
+# that led up to the error, in var/log/test.log.
 when@test:
     monolog:
         handlers:
+            # Holds records until one arrives at action_level (error)
+            # or above, then passes the buffer to the handler named
+            # nested. A handler referenced with handler: stays off the
+            # logger stack, so that file is written only from here.
+            # After the first matching record, later records pass
+            # through as they arrive. With none, the buffer is discarded
+            # at the end of the request or command.
+            #
+            # Symfony logs a 404 and a 405 at error, which would open
+            # the buffer. excluded_http_codes skips those two status
+            # codes. A missing route or a rejected method adds no lines.
+            #
+            # !event drops the event channel before anything is stored.
+            # buffer_size is unset. 0, the default, means the buffer
+            # keeps every record until the error.
             main:
                 type: fingers_crossed
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
                 channels: ["!event"]
+
+            # The file the buffer is flushed to: var/log/test.log.
+            # level debug keeps the buffered debug lines together with
+            # the error that opened the gate.
             nested:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
 
+# APP_ENV=prod. Same hold-until-error rule as test. The write goes to
+# the process standard error stream, one JSON object per line, for the
+# runtime or the web server to collect.
 when@prod:
     monolog:
         handlers:
+            # Same gate as test, including the 404 and 405 skip.
+            # !deprecation leaves that channel to the handler at the
+            # bottom of this file. A deprecation notice stays out of
+            # this buffer, and out of the dump an error flushes.
+            #
+            # buffer_size 50 is the most records kept while waiting.
+            # The oldest is dropped to make room, which bounds memory
+            # in a worker that logs steadily before it fails.
             main:
                 type: fingers_crossed
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
                 channels: ["!deprecation"]
-                buffer_size: 50 # How many messages should be saved? Prevent memory leaks
+                buffer_size: 50
+
+            # php://stderr is the process standard error stream.
+            # monolog.formatter.json is the bundle's JsonFormatter:
+            # one JSON object per line. level debug keeps the buffered
+            # context once an error opens the gate.
             nested:
                 type: stream
                 path: php://stderr
                 level: debug
                 formatter: monolog.formatter.json
+
+            # Terminal output for bin/console. Verbosity and
+            # {placeholder} handling match the dev console handler.
+            # !event and !doctrine still apply. The console channel is
+            # included, so its records are printed when verbosity
+            # allows.
             console:
                 type: console
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine"]
+
+            # channels is an allow-list of one: deprecation. level is
+            # omitted, and the default minimum is debug, so each
+            # deprecation notice is written as it is logged. Path and
+            # formatter match nested: JSON on the standard error stream,
+            # without waiting for an error.
             deprecation:
                 type: stream
                 channels: [deprecation]

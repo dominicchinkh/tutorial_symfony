@@ -1,3 +1,30 @@
+# PropertyInfo component: finds out the type of a class property by
+# asking several extractors in turn (PHP type declarations, PHPDoc,
+# Doctrine metadata). The serializer uses the answer to decide how to
+# turn raw input, such as JSON, into typed values and objects.
+# https://symfony.com/doc/current/components/property_info.html
 framework:
     property_info:
+        # Also take the property type from the constructor parameter with
+        # the same name. This helps when the constructor describes a
+        # type that the property itself does not. Example:
+        #
+        #     final class Article
+        #     {
+        #         private array $tags;
+        #
+        #         /** @param list<Tag> $tags */
+        #         public function __construct(array $tags)
+        #         {
+        #             $this->tags = $tags;
+        #         }
+        #     }
+        #
+        # The property is a plain array, so the serializer cannot tell
+        # what it holds and leaves each JSON item as an array. With this
+        # option on, it reads list<Tag> from the constructor's @param and
+        # builds a Tag object for each item.
+        #
+        # A promoted parameter such as `private int $id` gains nothing,
+        # because the property already carries its own type.
         with_constructor_extractor: true

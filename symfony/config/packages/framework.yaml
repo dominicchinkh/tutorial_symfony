@@ -1,13 +1,89 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
+# FrameworkBundle: the kernel options every Symfony app has (secret,
+# session, CSRF, HTTP method override, serializer). Other bundles add
+# their own files next to this one.
+# https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
+    # Application secret. %env(APP_SECRET)% reads APP_SECRET from the
+    # environment (.env.dev sets the local value). Symfony copies it onto
+    # the container parameter kernel.secret.
+    #
+    # CSRF tokens, remember-me cookies, and signed URIs (ESI, UriSigner)
+    # mix this string in, so the results belong to this application.
+    # Treat it as a credential. Changing it invalidates those cookies and
+    # signatures. About 32 random characters is the recommended length.
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
+    # Turn the session on. true is the short form of
+    # session: { enabled: true }. Every other session key stays at its
+    # default. The three that define the cookie and where the data sits:
+    #
+    # cookie_httponly true. The session cookie goes out with the
+    # HttpOnly flag. document.cookie and other page scripts cannot read
+    # it, so a script injected into the page cannot copy the session id.
+    # The browser still attaches the cookie to requests on its own.
+    #
+    # cookie_samesite lax. The browser sends the cookie on a same-site
+    # request, and on a cross-site request only when that request is a
+    # top-level navigation the user made (a clicked link, or a form that
+    # uses GET). A form on another site that POSTs here leaves the
+    # cookie behind. strict withholds the cookie on that link click as
+    # well. none sends it on every cross-site request and requires the
+    # Secure flag. null takes session.cookie_samesite from php.ini.
+    #
+    # handler_id null. save_path is unset too, so PHP stores the session
+    # with the handler from php.ini: files, unless php.ini names another
+    # session.save_handler. A DSN here moves storage, for example
+    # redis://localhost or
+    # file://%kernel.project_dir%/var/sessions. Setting save_path on its
+    # own makes Symfony use the native file handler at that path.
+    #
+    # The session stays closed until something reads or writes it
+    # ($request->getSession(), the flash bag, session-backed CSRF). A
+    # request that never touches the session sends no session cookie
+    # and does not call session_start().
     session: true
 
+    # Cross-site request forgery protection. With symfony/security-csrf
+    # installed, true is already the default; this line states it.
+    # Symfony forms add a hidden _token field, and the token manager
+    # rejects a submit whose token does not match the one issued for
+    # that form. The tokens are derived from secret above.
+    #
+    # Storage is the session, so rendering or submitting a protected
+    # form starts the session. stateless_token_ids (unset here, so empty)
+    # is the list of token ids that use a double-submit cookie instead.
+    # An endpoint that must not start a session sets csrf_protection to
+    # false, or names its token ids under stateless_token_ids.
     csrf_protection: true
 
+    # HTML forms can only send GET and POST. true lets a POST name
+    # another method with a _method field, in the body or the query
+    # string. Symfony Form adds that field when a form method is PUT,
+    # PATCH, or DELETE. Request::getMethod() returns the override, so
+    # routing, the firewall, and #[Route(methods: …)] see PUT (or
+    # whichever method was named). Request::getRealMethod() stays POST.
+    #
+    # The bundle default is false. FrameworkBundle calls
+    # Request::enableHttpMethodParameterOverride() during boot when
+    # this is true. The X-HTTP-Method-Override header is read on POST
+    # either way; the flag only enables the _method parameter.
+    #
+    # Only a real POST can be overridden. Symfony 8 drops an override
+    # of GET, HEAD, CONNECT, or TRACE. A _method value with a character
+    # outside A-Z throws SuspiciousOperationException.
+    # allowed_http_method_override is unset, so every other method is
+    # accepted. A page the user is logged into can be tricked into
+    # POSTing _method=DELETE; protect those routes with the CSRF token
+    # from csrf_protection above, the same as a normal POST.
     http_method_override: true
 
     serializer:
+        # Register the serializer service
+        # (Symfony\Component\Serializer\SerializerInterface). With
+        # symfony/serializer installed, true is already the default;
+        # property-access and property-info are installed beside it.
+        # enable_attributes stays at its default true, so #[Groups],
+        # #[SerializedName], and the other serializer attributes are
+        # read. #[MapRequestPayload], #[MapQueryString], and a
+        # controller result encoded as JSON all go through this service.
         enabled: true

@@ -1,9 +1,13 @@
+# Configuration for Symfony UX Twig Components (symfony/ux-twig-component).
 twig_component:
+    # Directory (relative to templates/) holding anonymous components, i.e.
+    # components that have only a template and no PHP class.
+    #     <twig:Button /> => templates/components/Button.html.twig
     anonymous_template_directory: 'components/'
     defaults:
-        # Namespace & directory for components
-        #    - Name will be the class name that comes after the prefix
+        # Maps a PHP namespace to a template directory for class-based components.
+        #    - The component name is the class name after the namespace prefix:
         #        App\Twig\Components\Alert => Alert
-        #    - Templates will live in "components/"
+        #    - Templates live in the mapped directory (relative to templates/):
         #        Alert => templates/components/Alert.html.twig
         App\Twig\Components\: 'components/'

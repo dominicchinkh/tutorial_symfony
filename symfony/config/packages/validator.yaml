@@ -1,3 +1,4 @@
+# Configuration for the Symfony Validator component (framework.validation).
 framework:
     validation:
         # Enables validator auto-mapping support.
@@ -5,7 +6,10 @@ framework:
         #auto_mapping:
         #    App\Entity\: []
 
+# Overrides that only apply in the "test" environment.
 when@test:
     framework:
         validation:
+            # Skips the NotCompromisedPassword constraint, which queries the
+            # haveibeenpwned.com API, so tests stay fast and don't need network access.
             not_compromised_password: false
