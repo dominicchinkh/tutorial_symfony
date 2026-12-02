@@ -124,7 +124,7 @@ parameters:
     review_enum: '%env(enum:App\Enum\PullRequestState:Review)%'
 
     # My customer env var processor
-    # Refer to App\DependencyInjection/LowercasingEnvVarProcessor
+    # Refer to App\DependencyInjection/LowercasingEnvVarProcessor (./symfony/src/DependencyInjection/LowercaseEnvVarProcessor.php)
     lower_cased_jwt_private_key: '%env(lowercase:JWT_PRIVATE_KEY_BASE64)%'
 
 services:
@@ -153,13 +153,47 @@ services:
     # Used by the microkernel compiler pass in symfony/index.php (setPublic / findTaggedServiceIds)
     app.some_private_service:
         class: App\Service\SomePrivateService
+        # public: false (private) means the service can only be injected into other services
+        # (autowiring / constructor arguments). It cannot be fetched directly with
+        # $container->get('app.some_private_service'). Unused private services are also removed
+        # from the compiled container. Private is the default since Symfony 4.
         public: false
 
     App\Service\TaggedServiceOne:
+        # A tag is a label attached to a service so that other parts of the app (compiler passes,
+        # bundles, or #[AutowireIterator] / !tagged_iterator) can find all services sharing that
+        # label, e.g. $container->findTaggedServiceIds('some_tag'). Tags can carry extra
+        # attributes (such as priority) to configure how the service is used by the consumer.
+        # A tag alone does nothing unless something reads it.
         tags:
             - { name: some_tag }
 
     App\Service\TaggedServiceTwo:
+        # priority is a tag attribute that controls the ORDER in which tagged services are
+        # collected by the consumer: the higher the number, the earlier the service comes
+        # (default is 0, negative values are allowed). So TaggedServiceTwo (10) is listed before
+        # TaggedServiceOne (0). It only affects consumers that honour it, such as
+        # !tagged_iterator / #[AutowireIterator] / #[TaggedIterator] (sorted automatically) or
+        # a compiler pass using PriorityTaggedServiceTrait. Note that findTaggedServiceIds()
+        # does NOT sort: it just returns the attributes, so read $tags[0]['priority'] yourself.
+        #
+        # PHP usage (inject all 'some_tag' services, highest priority first):
+        #
+        #   use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+        #
+        #   class Consumer
+        #   {
+        #       public function __construct(
+        #           #[AutowireIterator('some_tag')]
+        #           private iterable $handlers,   // TaggedServiceTwo, then TaggedServiceOne
+        #       ) {}
+        #   }
+        #
+        # PHP usage (in a compiler pass, read the attribute manually):
+        #
+        #   foreach ($container->findTaggedServiceIds('some_tag') as $id => $tags) {
+        #       $priority = $tags[0]['priority'] ?? 0;   // 10 for TaggedServiceTwo
+        #   }
         tags:
             - { name: some_tag, priority: 10 }
 

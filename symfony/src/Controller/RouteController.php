@@ -5,8 +5,10 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
 
 class RouteController extends AbstractController
 {
@@ -51,7 +53,7 @@ class RouteController extends AbstractController
     }
 
     #[Route('/route7/{_locale}/data.{_format}', methods: ['GET'])]
-    public function route7(string $_locale, string $_format, int $page = 1): Response
+    public function route7(string $_locale, string $_format, #[MapQueryParameter] int $page = 1): Response
     {
         /*
          *  _format

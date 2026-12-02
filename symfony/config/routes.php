@@ -5,7 +5,6 @@ namespace Symfony\Component\Routing\Loader\Configurator;
 use App\Controller\RouteController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Routing\Route;
 
 /**
  * How it works:
@@ -74,7 +73,6 @@ return function (RoutingConfigurator $routes): void {
             //-----------------------------------------------------------------------------
             // expressions can retrieve route parameter values using the "params" variable
             // 'condition' => 'params["id"] < 1000',
-            
         ],
 
         'route2' => [

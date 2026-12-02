@@ -1,5 +1,8 @@
-# This file is excluded in configuration
-
-# Check out config/services.yaml 
+# This file is excluded from loading, so nothing in it is ever processed.
+#
+# It is excluded in config/services.yaml: the `services/*.yaml` glob would
+# normally match it, but the `exclude` option skips every file matching
+# `services/legacy_*.yaml` (paths are relative to config/services.yaml):
+#
 #   imports:
 #     - { resource: 'services/*.yaml', exclude: ['services/legacy_*.yaml'] }

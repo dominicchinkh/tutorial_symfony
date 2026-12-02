@@ -1,3 +1,7 @@
+# Registers the logout routes declared in the firewalls' `logout` option
+# (see config/packages/security.yaml). The `security.route_loader.logout`
+# service generates a route for each firewall that enables logout, so the
+# logout path does not need a controller or a manual route definition.
 _security_logout:
     resource: security.route_loader.logout
     type: service

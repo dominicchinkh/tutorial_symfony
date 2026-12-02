@@ -5,6 +5,9 @@ namespace Symfony\Component\Routing\Loader\Configurator;
 return Routes::config([
     'controllers' => [
         'resource' => '../../src/Controller/RouteController.php',
+        
+        // Tells Symfony to load routes from PHP attributes (e.g. #[Route(...)])
+        // declared on the controller classes/methods in the resource above
         'type' => 'attribute',
 
         // This is added to the beginning of all imported route URLs

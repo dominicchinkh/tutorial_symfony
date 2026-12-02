@@ -1,5 +1,10 @@
+# Imports the routes shipped with Symfony UX Live Components.
+# Live components (Twig components that re-render via AJAX) use these routes
+# to receive actions and re-render requests from the browser.
 live_component:
+    # Route definitions provided by the LiveComponentBundle
     resource: '@LiveComponentBundle/config/routes.php'
+    # URL prefix for all live component endpoints, e.g. /_components/{component}/{action}
     prefix: '/_components'
 
     # Adjust prefix to add localization to your components
