@@ -152,6 +152,7 @@ class ConfigurationController extends AbstractController
             $data,
             Response::HTTP_OK,
             [],
+            // Serializer context: pretty-print the JSON (indented, multi-line) so it is easy to read in the browser.
             ['json_encode_options' => JSON_PRETTY_PRINT]
         );
     }

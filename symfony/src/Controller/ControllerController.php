@@ -504,6 +504,15 @@ final class ControllerController extends AbstractController
     }
 
     #[Route('/serialization', name: 'serialization', methods: ['GET'])]
+
+    // #[Serialize] 
+    // serializes the returned User object into a Response automatically (JSON by default, or based 
+    // on the request format), so the action needn't build a Response itself.
+
+    // - code: 201 sets the HTTP status code to 201 Created.
+    // - headers: adds the custom "X-Custom: value" header to the response.
+    // - context: passes serializer context; only properties in the "user:retrieve" group are output.
+
     #[Serialize(code: 201, headers: ['X-Custom' => 'value'], context: ['groups' => ['user:retrieve']])]
     public function serialization(): User
     {
@@ -513,7 +522,19 @@ final class ControllerController extends AbstractController
     #[Route('/server-sent-event', name: 'server-sent-event', stateless: true)]
     public function serverSentEvent(): EventStreamResponse
     {
+        // EventStreamResponse streams Server-Sent Events (SSE) to the client over a single
+        // long-lived HTTP connection (Content-Type: text/event-stream). The callback runs when
+        // the response is sent, and each $response->sendEvent() call pushes one event to the
+        // browser (consumed via the JavaScript EventSource API).
+        //
+        // The route is marked stateless so the session isn't started/locked, which would
+        // otherwise block other requests from the same user while this stream stays open.
+        
         return new EventStreamResponse(function (EventStreamResponse $response): void {
+
+            // Close all active output buffers (down to level 0) and flush their contents.
+            // Without this, PHP/web server buffers could hold back the events, so the client
+            // wouldn't receive them in real time as they are sent.
             Response::closeOutputBuffers(0, true);
 
             foreach ($this->getNotifications() as $notification) {
