@@ -12,6 +12,6 @@ class DebugGreetingHandler implements GreetingHandlerInterface
 {
     public function greet(string $name): string
     {
-        return '[debug] '.$name;
+        return '[debug] ' . $name;
     }
 }

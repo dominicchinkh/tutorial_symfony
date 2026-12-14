@@ -9,6 +9,6 @@ class FormalGreetingHandler implements GreetingHandlerInterface
 {
     public function greet(string $name): string
     {
-        return 'Good day, '.$name.'.';
+        return 'Good day, ' . $name.'.';
     }
 }

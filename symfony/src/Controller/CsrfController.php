@@ -14,6 +14,13 @@ class CsrfController extends AbstractController
     #[Route('/token', name: 'show-token', methods: ['GET'])]
     public function getCsrfToken(): Response
     {
+        // The token is not generated here. It is generated in the template by the
+        // Twig function csrf_token('update-item-' ~ id), which asks Symfony's
+        // CsrfTokenManager for a token bound to that token ID. The manager creates
+        // a random value, stores it in the session, and returns a masked version
+        // (randomized per call) that is embedded in the form's hidden "_token" field.
+        // On POST, isCsrfTokenValid() / #[IsCsrfTokenValid] unmask the submitted
+        // value and compare it with the one stored in the session for the same ID.
         return $this->render(
             'security/csrf_token.html.twig', ['id' => 1]
         );

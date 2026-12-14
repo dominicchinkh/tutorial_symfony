@@ -9,6 +9,6 @@ class ShoutGreetingHandler implements GreetingHandlerInterface
 {
     public function greet(string $name): string
     {
-        return 'HELLO '.mb_strtoupper($name).'!';
+        return 'HELLO ' . mb_strtoupper($name).'!';
     }
 }

@@ -26,7 +26,7 @@ class ServiceController extends AbstractController
     }
 
     #[Route('/dependency-injection', name: 'dependency-injection', methods: ['GET'])]
-    public function checkCsrfToken(): JsonResponse
+    public function getServiceConstructorArguments(): JsonResponse
     {
         return $this->json(
             $this->service->getConstructorArguments(),
@@ -39,14 +39,25 @@ class ServiceController extends AbstractController
     // Expression arguments: service(), parameter(), env(), and the container variable.
     //   GET /service/expressions
     //
-    // attribute: #[Autowire(expression: '...')] on App\Service\Expression\Mailer
-    // yaml: app.expression_mailer in config/services.yaml ('@=' prefix)
+    // Both mailers are instances of the demo class App\Service\Expression\Mailer (not Symfony's
+    // Mailer component). They receive the same values; only where the expressions are
+    // configured differs:
+    //
+    // $attributeMailer: the default autowired Mailer service. Its expressions are declared in
+    //   the constructor of src/Service/Expression/Mailer.php with #[Autowire(expression: '...')].
+    //
+    // $yamlMailer: the separate service 'app.expression_mailer'. Its expressions are declared
+    //   in config/services.yaml under that service id ('@=' prefix) and it is selected here
+    //   with #[Autowire(service: 'app.expression_mailer')].
 
     #[Route('/expressions', name: 'expressions', methods: ['GET'])]
     public function showExpressions(
+
         Mailer $attributeMailer,
+
         #[Autowire(service: 'app.expression_mailer')]
         Mailer $yamlMailer,
+        
     ): JsonResponse {
         return $this->json(
             [

@@ -24,7 +24,16 @@ class GreetingHandlerCollection
         #[AutowireIterator('app.greeting_handler', indexAttribute: 'key', exclude: [DebugGreetingHandler::class])]
         private iterable $indexedHandlers,
 
-        // Fetch one handler by its AsTaggedItem index. Includes the debug handler.
+        // Injects a ServiceLocator (PSR-11 container) holding every service tagged
+        // app.greeting_handler. The tag comes from #[AutoconfigureTag] on
+        // GreetingHandlerInterface, so each implementing class is included.
+        //
+        // Each handler is keyed by its #[AsTaggedItem] index (e.g. 'casual'); without
+        // an index the key falls back to the service ID (the class name).
+        // Fetch one handler with $locator->get($index), check with $locator->has($index).
+        //
+        // Unlike the iterators above, a locator is lazy: only the handler you get()
+        // is instantiated. No exclude is set, so the debug handler is included.
         #[AutowireLocator('app.greeting_handler')]
         private ServiceLocator $locator,
     ) {

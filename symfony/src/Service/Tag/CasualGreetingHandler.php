@@ -12,6 +12,6 @@ class CasualGreetingHandler implements GreetingHandlerInterface
 {
     public function greet(string $name): string
     {
-        return 'Hey '.$name.'!';
+        return 'Hey ' . $name.'!';
     }
 }
