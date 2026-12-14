@@ -34,6 +34,34 @@ final class TemplateController extends AbstractController
          *    return $this->renderBlock('template/user/notification.html.twig', 'page_contents', [
          *        // ...
          *    ]);
+         *
+         *  `page_contents` is the name of a Twig block. A block is a named section of a
+         *  template that child templates can fill in or override. The name itself has no
+         *  special meaning to Symfony or Twig, it's just a label chosen by this project.
+         *
+         *  How it's used across the templates:
+         *
+         *    - `template/base.html.twig` is the outer HTML shell. It defines blocks such as
+         *      `title`, `stylesheets`, `body` and `content` (inside `<div id="content">`).
+         * 
+         *    - `template/layout.html.twig` extends `base`. It fills the `content` block with
+         *      the `<h2>Twig Template</h2>` heading and declares an empty placeholder,
+         *      `{% block page_contents %}{% endblock %}`, where each page's own content goes.
+         * 
+         *    - `template/user/notification.html.twig` extends `layout`. It overrides
+         *      `page_contents` with the greeting, the notification count and the dumps.
+         *
+         *  When rendering the full template, Twig builds the chain from the most specific
+         *  template up to the base, and the notification content lands inside the
+         *  `page_contents` slot.
+         *
+         *  Because `renderBlock()` renders only that block (no parent layouts), the raw
+         *  response is roughly this (assuming `user_first_name` is "Dominic" and there are
+         *  two notifications):
+         *
+         *    <h3>Hello Dominic!</h3>
+         *    <p>You have 2 new notifications.</p>
+         *    (followed by the output of the `dump()` calls, only visible in debug mode)
          */
 
         /*
@@ -204,6 +232,7 @@ final class TemplateController extends AbstractController
      *    php bin/console debug:twig @email/welcome.html.twig
      *    php bin/console debug:twig @admin/dashboard.html.twig
      */
+    
     #[Route('/namespace', name: 'namespace', methods: ['GET'])]
     public function namespace(): Response
     {

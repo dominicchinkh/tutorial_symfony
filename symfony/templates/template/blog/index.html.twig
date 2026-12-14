@@ -52,6 +52,17 @@
     #}
     <div id="sidebar">
         <h3>Embedding controllers</h3>
+        {#
+            How embedding controllers works:
+            
+            render() runs a controller as an internal sub-request and inserts the HTML
+            it returns at this spot in the page. The embedded controller renders its own
+            template, so the fragment (e.g. "recent articles") stays reusable and is
+            independent of the main page's controller. Arguments given in the second
+            parameter (e.g. {max: 3}) are passed to the controller method.
+            Each render() is a full sub-request, so avoid calling it inside loops.
+        #}
+
         {# 
             if the controller is associated with a route, use the path() or url() functions 
 

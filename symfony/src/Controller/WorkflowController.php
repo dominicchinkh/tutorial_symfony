@@ -61,7 +61,7 @@ class WorkflowController extends AbstractController
 
         /*
          * Service "state_machine.pull_request" not found: even though it exists in the app's container, 
-         * the container inside "App\Controller\DefaultController" is a smaller service locator that only 
+         * the container inside "App\Controller\WorkflowController" is a smaller service locator that only 
          * knows about the "router", "request_stack", "http_kernel", "security.authorization_checker", 
          * "twig", "security.token_storage", "security.csrf.token_manager" and "parameter_bag" services. 
          * Try using dependency injection instead.

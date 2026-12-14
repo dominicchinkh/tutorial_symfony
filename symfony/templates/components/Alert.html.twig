@@ -18,6 +18,21 @@
         </twig:SomeHeavyComponent>
 
 #}
+
+{#
+    Do not put loading="defer" in the macro. The macro only defines what the placeholder 
+    looks like. It has no say in whether the component loads lazily.
+
+    loading="defer" goes where you use the component, on the <twig:Alert> tag:
+
+        <twig:Alert message="Hello" type="success" loading="defer" />
+
+    With that attribute, the page renders <span class="loading-row">Loading stage: Hello</span> 
+    from the macro first. The real Alert then replaces it after a second request.
+
+    Without it, the macro never runs.
+#}
+
 {% macro placeholder(props) %}
     {# This content will (only) be rendered as loading content #}
     <span class="loading-row">Loading stage: {{props.message}}</span>
@@ -202,6 +217,11 @@
             data-action="live#action"
 
             {#
+                The action function (saveForm) is defined in src/Twig/Components/Alert.php
+                as the saveForm() method marked with #[LiveAction].
+            #}
+
+            {#
                 The debounce(300) adds 300ms of "debouncing" before the action is executed. In other 
                 words, if you click really fast 5 times, only one Ajax request will be made!
             #}
@@ -222,6 +242,25 @@
             data-loading="action(saveForm)|addAttribute(disabled)"
         >Save form</button>
     </div>
+
+    {#
+        data-model="message" binds the input to the writable "message" LiveProp in 
+        src/Twig/Components/Alert.php. Typing updates the model and re-renders the 
+        component with an Ajax request.
+
+        - data-model is debounced by default (~150ms), so a request is sent once you pause typing,
+          not on every keystroke. Change it with data-model="debounce(500)|message".
+          Use data-model="on(change)|message" to update only on blur or Enter.
+
+        - data-loading="model(message)|show" shows the element only while a request triggered by a 
+          change to "message" is in flight. It does not react to actions such as saveForm.
+
+        - On localhost the response is fast, so the loading state may flash too briefly to notice.
+          Add a sleep() in onMessageUpdated() to see it.
+          
+        - The "delay" modifier waits until loading has lasted longer than 200ms (default) before applying
+          the change, so on a fast response the second span below may never appear.
+    #}
 
     <div>
         <h4>data-loading: triggered on model change</h4>

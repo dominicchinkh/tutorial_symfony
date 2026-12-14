@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/requires-person', name: 'requires-person-')]
+#[Route('/custom-attribute', name: 'custom-attribute-')]
 class CustomAttributeController extends AbstractController
 {
     // No attribute: reachable without a person.
@@ -20,8 +20,8 @@ class CustomAttributeController extends AbstractController
     }
 
     // Method-level attribute.
-    //   /requires-person/profile            -> 403
-    //   /requires-person/profile?person=bob -> 200
+    //   /custom-attribute/profile            -> 403
+    //   /custom-attribute/profile?person=bob -> 200
 
     #[Route('/profile', name: 'profile', methods: ['GET'])]
     #[RequiresPerson]
