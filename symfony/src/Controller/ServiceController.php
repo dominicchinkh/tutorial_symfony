@@ -3,6 +3,8 @@ namespace App\Controller;
 
 use App\Service\Expression\Mailer;
 use App\Service\ServiceService;
+use App\Service\Tag\CasualGreetingHandler;
+use App\Service\Tag\GreetingHandlerInterface;
 use App\Service\Tag\GreetingHandlerCollection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -11,6 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Service\Attribute\Required;
 
 #[Route('/service', name: 'service-')]
 class ServiceController extends AbstractController
@@ -20,7 +23,15 @@ class ServiceController extends AbstractController
         // Whenever you need to access the current request in a service, inject the 
         // RequestStack service and get the request from it:
         private RequestStack $requestStack,
-        
+
+        // Making Dependencies Optional:
+        //   private ?RequestStack $requestStack = null,
+
+        // Alternatively:
+        //   services:
+        //     App\Mail\NewsletterSender:
+        //       arguments: ['@?logger']
+            
         private ServiceService $service,
     ) {
     }
@@ -35,6 +46,40 @@ class ServiceController extends AbstractController
             ['json_encode_options' => JSON_PRETTY_PRINT]
         );
     }
+
+    //------------------
+    // Setter injection
+
+    // If you use autowiring, add the #[Required] attribute to the setter and the 
+    // container calls it automatically when instantiating the service
+
+    // You can call the setter multiple times. This is particularly useful if the 
+    // method adds the dependency to a collection. You can then have a variable number
+    // of dependencies
+
+    /*
+     *  You can also configure the method call explicitly using the calls key:
+     *   
+     *    services:
+     *      # ...
+     *
+     *      App\Mail\NewsletterSender:
+     *        calls:
+     *          - setMailer: ['@mailer']
+     */
+
+    private GreetingHandlerInterface $greeter;
+
+    #[Required]
+    public function setGreeter(
+
+        #[Autowire(service: CasualGreetingHandler::class)]
+        GreetingHandlerInterface $greeter,
+        
+    ): void {
+        $this->greeter = $greeter;
+    }
+
 
     // Expression arguments: service(), parameter(), env(), and the container variable.
     //   GET /service/expressions

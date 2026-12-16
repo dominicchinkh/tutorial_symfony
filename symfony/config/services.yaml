@@ -233,7 +233,34 @@ services:
                 first: !php/const true
                 second: 'Foo'
 
+    #--------------------------------------
+    # Setting Missing Dependencies to null
+
+    # App\Listener\PullRequestWorkflowListener:
+    #     arguments: ['@?logger']
+
+    #-------------------------------
+    # Ignoring Missing Dependencies
+
+    # In the following example the container will inject a service (i.e. logger) using a method call 
+    # if the service exists and remove the method call if it does not:
+
+    # App\Listener\PullRequestWorkflowListener:
+    #     calls:
+    #       - setLogger: ['@?logger']
+
+    #-------------------------------------
+    # Ignoring Uninitialized Dependencies
+
+    # Some services only need a dependency if the application already used it. If the container creates 
+    # the dependency later, the service keeps the null value
+
+    # App\Listener\PullRequestWorkflowListener:
+    #     arguments: ['@!Psr\Log\LoggerInterface']
+
+    #---------------------------------------
     # Injecting values based on expressions
+
     # https://symfony.com/doc/current/service_container.html#injecting-values-based-on-expressions
     #
     # The value is the result of an expression, not a static argument. The '@=' prefix marks
