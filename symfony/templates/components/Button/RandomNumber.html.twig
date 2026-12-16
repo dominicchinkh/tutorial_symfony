@@ -3,6 +3,29 @@
     <div>
         <h3>Random Number</h3>
 
+        {#
+            Call chain of `data-action="live#$render"`:
+
+            1. A click on the button triggers the Stimulus action `live#$render`.
+
+            2. `$render()` calls `this.component.render()`, where `component` is
+               the client-side Component object.
+
+            3. `Component.render()` runs:
+
+                   render() {
+                       const promise = this.nextRequestPromise;
+                       this.tryStartingRequest();
+                       return promise;
+                   }
+
+               `tryStartingRequest()` sends an AJAX request to the server.
+
+            4. The server re-renders the component with its current state. In
+               RandomNumber.php, `this.randomNumber` is evaluated again, so you
+               get a new random number. The browser then morphs the returned
+               HTML into the DOM.
+        #}
         <div>
             <strong>{{ this.randomNumber }}</strong>
             <button data-action="live#$render">Generate a new number!</button>
@@ -202,6 +225,17 @@
                 </div>
             {% endfor %}
 
+            {#
+                Single selection, bound to the same `selectedTodoItem` as the radio buttons.
+
+                The options have no `selected` attribute. The live controller sets
+                `option.selected` on the option whose value matches `selectedTodoItem`
+                when the component connects and after every re-render.
+
+                If `selectedTodoItem` is null, no option matches, so the select shows
+                the first option while the model stays null.
+            #}
+            
             <h4>Select</h4>
             <select data-model="selectedTodoItem">
                 {% for todoItem in todoItems %}

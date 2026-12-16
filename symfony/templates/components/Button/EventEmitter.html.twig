@@ -10,6 +10,9 @@
             data-action="live#emitUp"
 
         If you want to emit an event to only components with a specific name:
+            (In the example below, only components named "ProductList" receive the "productAdded" event.
+            Without the name(...) prefix, the event goes to every live component listening for it.)
+            
             data-action="live#emit"
             data-live-event-param="name(ProductList)|productAdded"
     #}
@@ -29,4 +32,3 @@
         Save product {{ productPrice }}
     </button>
 </div>
-

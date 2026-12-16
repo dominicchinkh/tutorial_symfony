@@ -29,6 +29,7 @@ class CommentFormType extends AbstractType
                  *   1. JavaScript/AJAX: Your front-end JavaScript might need to know 
                  *      the ID of the comment to perform DOM manipulations, dynamic reloads,
                  *      or API calls
+                 * 
                  *   2. Nested Forms / Collections: If you are rendering multiple comment 
                  *      forms on a single page, the hidden ID helps your controller or 
                  *      JavaScript figure out exactly which comment is being interacted with

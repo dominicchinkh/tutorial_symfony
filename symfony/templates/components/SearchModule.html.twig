@@ -8,8 +8,11 @@
     {% endif %}
 
     {#
-        URL bindings support scalars, arrays, and objects. As you interact, the query
-        string is updated via history.replaceState(), for example:
+        Props marked with `url: true` are synced to the query string. After each live
+        request the server returns the new URL (X-Live-Url header) and the browser
+        applies it with history.replaceState(). Scalars, arrays and objects are
+        supported, serialized with http_build_query (brackets are percent-encoded
+        in the real URL), e.g.:
 
         ?query=pencil
         &tags[0]=fiction&tags[1]=science

@@ -197,6 +197,28 @@
 </div>
 
 <div>
+    <h2>Modal</h2>
+
+    <div>
+        <h3>Modal (anonymous component with a content block)</h3>
+        <twig:Modal>
+            Content placed between the tags is rendered in the content block.
+        </twig:Modal>
+    </div>
+
+    <div>
+        {#
+            Modal:Confirm wraps Modal: it forwards its content block via block(outerBlocks.content)
+            and adds its own props (confirmText, cancelText) and buttons.
+        #}
+        <h3>Modal:Confirm (component wrapping another component)</h3>
+        <twig:Modal:Confirm confirmText="Delete" cancelText="Keep">
+            Are you sure you want to delete this item?
+        </twig:Modal:Confirm>
+    </div>
+</div>
+
+<div>
     <h2>TODO list: nested component</h2>
     <div>
         <twig:TodoList listName="gardening"></twig:TodoList>

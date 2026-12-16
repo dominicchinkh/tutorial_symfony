@@ -20,9 +20,10 @@ class ProductType extends AbstractType
             ->add('price')
             ->add('description')
             ->add('description', TextareaType::class, [
+
                 // Symfony text fields "trim spaces" automatically. When your component re-renders, 
-                
                 // the space will disappear. To fix this, set the trim option of your field to false:
+                
                 'trim' => false,
             ])
 
