@@ -13,6 +13,21 @@ class PullRequestWorkflowListener
     ) {
     }
 
+    /**
+     * Triggered by the "workflow.pull_request.transition.submit" event, i.e. while the 'submit'
+     * transition is being applied on the 'pull_request' state machine, right after the subject
+     * leaves its previous place and before it enters the new one (and before the marking is updated).
+     *
+     * The #[AsTransitionListener('pull_request', 'submit')] attribute registers this method as a
+     * listener automatically, so no manual service tag or getSubscribedEvents() is needed.
+     *
+     * The event is dispatched by:
+     * - WorkflowController: $pullRequestStateMachine->apply($pullRequest, 'submit', [...])
+     *
+     * It is NOT dispatched by can() / getEnabledTransitions() (those only fire the guard event),
+     * nor when Workflow::DISABLE_TRANSITION_EVENT is passed in the context of apply().
+     */
+    
     #[AsTransitionListener('pull_request', 'submit')]
     public function onPullRequestTransition(TransitionEvent $event): void
     {

@@ -15,6 +15,13 @@ class WorkflowLoggerSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    /**
+     * Triggered by the "workflow.pull_request.leave.start" event, i.e. when a
+     * pull request is about to leave the "start" place as a transition is applied.
+     *
+     * It fires after the transition has been allowed (guards passed) and before the
+     * marking is updated, so the marking still holds the place being left.
+     */
     public function onLeave(Event $event): void
     {
         $this->logger->alert(sprintf(
@@ -33,7 +40,9 @@ class WorkflowLoggerSubscriber implements EventSubscriberInterface
             LeaveEvent::getName('pull_request', PullRequestState::Start->value) => 'onLeave',
 
             // if you prefer, you can write the event name manually like this:
-            // 'workflow.pull_request.leave' => 'onLeave',
+            //   workflow.[workflow name].[event type].[transition or place name]
+            
+            // 'workflow.pull_request.leave.start' => 'onLeave',
         ];
     }
 }

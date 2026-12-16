@@ -4,6 +4,16 @@ namespace App\DependencyInjection;
 
 use Symfony\Component\DependencyInjection\EnvVarProcessorInterface;
 
+/**
+ * Custom env var processor providing the "lowercase" prefix, e.g. %env(lowercase:FOO)%.
+ *
+ * Used in:
+ * - config/services.yaml: the `lower_cased_jwt_private_key` parameter,
+ *   i.e. '%env(lowercase:JWT_PRIVATE_KEY_BASE64)%'.
+ * 
+ * - src/Controller/ConfigurationController.php: shown as a demo example of custom env var processors.
+ * 
+ */
 class LowercaseEnvVarProcessor implements EnvVarProcessorInterface
 {
     /**

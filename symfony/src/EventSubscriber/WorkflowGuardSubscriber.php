@@ -14,6 +14,17 @@ class WorkflowGuardSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    /**
+     * Called by the workflow component when the 'workflow.pull_request.guard.submit' event is dispatched
+     * (see getSubscribedEvents()). The guard event fires whenever the 'submit' transition is checked or
+     * applied on the 'pull_request' state machine, e.g.:
+     *
+     * - WorkflowController: $pullRequestStateMachine->can($pullRequest, 'submit'),
+     *   ->getEnabledTransitions() and ->apply($pullRequest, 'submit')
+     * 
+     * - templates/workflow/workflow.html.twig: workflow_can(pull_request, 'submit') and
+     *   workflow_transitions(pull_request)
+     */
     public function guardSubmit(GuardEvent $event): void
     {
         /** @var PullRequest $pullRequest */

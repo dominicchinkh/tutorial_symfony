@@ -9,6 +9,24 @@ use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
+/**
+ * Custom value resolver that builds an Item DTO from the JSON request payload.
+ *
+ * How it is triggered:
+ * 
+ *  - It is NOT auto-triggered for every controller argument. It is referenced explicitly by the
+ *    `resolver:` option of #[MapRequestPayload] on an `Item` argument, see
+ *    ControllerController::mapRequestPayloadItem():
+ *
+ *        #[MapRequestPayload(resolver: ItemResolver::class)] Item $item
+ *
+ *  - When the controller is invoked, Symfony's ArgumentResolver (via RequestPayloadValueResolver) delegates
+ *    to this class instead of the default serializer-based mapping. resolve() is then called with the
+ *    current Request and the ArgumentMetadata of that argument.
+ * 
+ *  - Arguments whose type is not Item are skipped (an empty array is returned).
+ * 
+ */
 class ItemResolver implements ValueResolverInterface
 {
     public function __construct(
