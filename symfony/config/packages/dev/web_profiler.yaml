@@ -21,7 +21,3 @@ framework:
         # true stores a profile only when the request throws an exception.
         # false profiles every request.
         only_exceptions: false
-
-        # true records serializer normalize/denormalize calls for the
-        # Serializer panel. Off by default because it adds overhead.
-        collect_serializer_data: true

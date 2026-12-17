@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema.json
+# Enable stateless CSRF protection
+framework:
+
+    # Enables Symfony's CSRF protection for forms and other state-changing requests.
+    csrf_protection:
+
+        # Token IDs that are validated statelessly, i.e. without storing the token
+        # in the session. Instead, the request's Origin/Referer headers and a
+        # double-submit cookie are checked, so no session is started just for CSRF.
+        # These IDs are used by the Security component's built-in features:
+        stateless_token_ids:
+
+            # Login form (form_login) authentication
+            - authenticate
+
+            # Logout (the `logout` firewall option)
+            - logout
+            
+            # User impersonation (the `switch_user` firewall option)
+            - switch_user
