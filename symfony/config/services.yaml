@@ -316,21 +316,29 @@ services:
     #   and to add a legal disclaimer to their contents. You can define that compliance behavior as its 
     #   own stack and embed it into the mailer stack
 
-    #   services:
-    #     audit_mailer:
-    #         class: App\AuditMailer
-    #    
-    #     mailer_compliance_stack:
-    #         stack:
-    #             - alias: audit_mailer
-    #             - App\DisclaimerMailer: ~
-    #    
-    #     mailer_stack:
-    #         stack:
-    #             - parent: mailer_compliance_stack
-    #             - App\RateLimitingMailer: ~
-    #             - App\LoggingMailer: ~
-    #             - App\Mailer: ~
+        #   services:
+        #     audit_mailer:
+        #         class: App\AuditMailer
+        #    
+        #     mailer_compliance_stack:
+        #         stack:
+        #             - alias: audit_mailer
+        #             - App\DisclaimerMailer: ~
+        #    
+        #     mailer_stack:
+        #         stack:
+        #             - parent: mailer_compliance_stack
+        #             - App\RateLimitingMailer: ~
+        #             - App\LoggingMailer: ~
+        #             - App\Mailer: ~
+
+    #------------------------------------
+    # Using a Factory to Create Services
+
+    App\Service\Factory\MessageSender:
+        # the first argument is the class and the second argument is the static method
+        factory: ['App\Service\Factory\MessageSenderFactory', 'createMessageSender']
+        arguments: []
 
     #---------------------------------------
     # Injecting values based on expressions
