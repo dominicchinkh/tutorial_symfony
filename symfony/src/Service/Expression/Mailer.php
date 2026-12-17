@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Inside an expression you can call service(), parameter(), and env(), and you can read the
  * container through the container variable.
  */
-class Mailer
+class Mailer implements MailerInterface
 {
     public function __construct(
         // Because of PHP string escaping, each namespace separator needs four backslashes.

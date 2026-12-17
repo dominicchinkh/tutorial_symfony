@@ -1,7 +1,7 @@
 <?php
 namespace App\Controller;
 
-use App\Service\Expression\Mailer;
+use App\Service\Expression\MailerInterface;
 use App\Service\ServiceService;
 use App\Service\Tag\CasualGreetingHandler;
 use App\Service\Tag\GreetingHandlerInterface;
@@ -47,6 +47,12 @@ class ServiceController extends AbstractController
         );
     }
 
+    #[Route('/decorator', name: 'decorator', methods: ['GET'])]
+    public function getDecoratorService(MailerInterface $mailer): JsonResponse
+    {
+        return $this->json($mailer->describe());
+    }
+
     //------------------
     // Setter injection
 
@@ -80,7 +86,6 @@ class ServiceController extends AbstractController
         $this->greeter = $greeter;
     }
 
-
     // Expression arguments: service(), parameter(), env(), and the container variable.
     //   GET /service/expressions
     //
@@ -98,10 +103,10 @@ class ServiceController extends AbstractController
     #[Route('/expressions', name: 'expressions', methods: ['GET'])]
     public function showExpressions(
 
-        Mailer $attributeMailer,
+        MailerInterface $attributeMailer,
 
         #[Autowire(service: 'app.expression_mailer')]
-        Mailer $yamlMailer,
+        MailerInterface $yamlMailer,
         
     ): JsonResponse {
         return $this->json(

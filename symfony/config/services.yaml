@@ -279,6 +279,59 @@ services:
     # App\Controller\ServiceController:
     #     lazy: 'App\Service\ServiceService'
 
+    #---------------------
+    # Decorating Services
+
+    # Several services implement MailerInterface, so autowiring needs an explicit alias. Pointing
+    # it at the decorated id makes callers receive the decorator (MailerLogger)
+    App\Service\Expression\MailerInterface: '@App\Service\Expression\Mailer'
+
+    App\Service\Expression\Mailer:
+        tags: ['app.mailer']
+
+    App\Service\Decorator\MailerLogger:
+        # decorates: App\Service\Expression\Mailer
+
+        # Use the decoration_priority option to control the order in which decorators are applied. Its value
+        # is an integer that defaults to 0 and higher priorities mean that decorators will be applied earlier
+        decoration_priority: 5
+
+        # If your application defines several mailer services and all of them are tagged with app.mailer, you 
+        # can log the emails sent by all of them with a single decorator:
+        decorates_tag: app.mailer
+
+        # Control the Behavior When the Decorated Service Does Not Exist
+        #   exception: (default) A ServiceNotFoundException will be thrown telling that the decorator's dependency 
+        #              is missing
+        #   ignore: The container will remove the decorator
+        #   null: The container will keep the decorator service and will set the decorated one to null
+        decoration_on_invalid: ignore
+
+    App\Service\Decorator\RateLimittingMailerLogger:
+        decorates: App\Service\Expression\Mailer
+        decoration_priority: 1
+
+    # Stacking decorator
+    #   For example, imagine that legal regulations require your application to audit all sent emails 
+    #   and to add a legal disclaimer to their contents. You can define that compliance behavior as its 
+    #   own stack and embed it into the mailer stack
+
+    #   services:
+    #     audit_mailer:
+    #         class: App\AuditMailer
+    #    
+    #     mailer_compliance_stack:
+    #         stack:
+    #             - alias: audit_mailer
+    #             - App\DisclaimerMailer: ~
+    #    
+    #     mailer_stack:
+    #         stack:
+    #             - parent: mailer_compliance_stack
+    #             - App\RateLimitingMailer: ~
+    #             - App\LoggingMailer: ~
+    #             - App\Mailer: ~
+
     #---------------------------------------
     # Injecting values based on expressions
 
