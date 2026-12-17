@@ -41,7 +41,9 @@ framework:
     # ($request->getSession(), the flash bag, session-backed CSRF). A
     # request that never touches the session sends no session cookie
     # and does not call session_start().
-    session: true
+    # Note that the session will be started ONLY if you read or write from it.
+    session:
+        isolate_attributes: true
 
     # Cross-site request forgery protection. With symfony/security-csrf
     # installed, true is already the default; this line states it.
@@ -87,3 +89,7 @@ framework:
         # read. #[MapRequestPayload], #[MapQueryString], and a
         # controller result encoded as JSON all go through this service.
         enabled: true
+
+when@test:
+    framework:
+        test: true
