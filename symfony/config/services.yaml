@@ -258,6 +258,27 @@ services:
     # App\Listener\PullRequestWorkflowListener:
     #     arguments: ['@!Psr\Log\LoggerInterface']
 
+    #-----------------------
+    # Making a Service Lazy
+
+    # When a service is marked as lazy, the container injects a proxy of the service instead of the real 
+    # service. The proxy looks and acts like the real service, except that the service is not instantiated 
+    # until you interact with the proxy in some way
+
+    # App\Service\ServiceService
+    #     lazy: true
+
+    # You can make it lazy only for some specific injections. To do so, add the #[Lazy] attribute to the 
+    # argument where the service is injected. In YAML files, prefix the service reference with @~ 
+
+    # App\Listener\PullRequestWorkflowListener:
+    #     arguments: ['@~Psr\Log\LoggerInterface']
+
+    # You can instead configure a proxy that only implements some specific interfaces:
+
+    # App\Controller\ServiceController:
+    #     lazy: 'App\Service\ServiceService'
+
     #---------------------------------------
     # Injecting values based on expressions
 

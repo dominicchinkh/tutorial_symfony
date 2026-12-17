@@ -14,9 +14,18 @@ use Symfony\Component\DependencyInjection\Attribute\WhenNot;
 //   php bin/console debug:autowiring --all -e test | grep ServiceService
 //   php bin/console debug:autowiring --all -e dev | grep ServiceService
 
+//-------------------------------------------------------------------------
 // You may use the Exclude attribute directly on your class to exclude it:
 // use Symfony\Component\DependencyInjection\Attribute\Exclude;
 // #[Exclude]
+
+//----------------------------------------------------------------------------------------
+// When a service is marked as lazy, the container injects a proxy of the service instead
+// of the real service. The proxy looks and acts like the real service, except that the 
+// service is not instantiated until you interact with the proxy in some way
+
+// equivalent of #[Autoconfigure(lazy: true)]:
+// #[Lazy]
 
 #[WhenNot(env: 'prod')]
 #[WhenNot(env: 'test')]
