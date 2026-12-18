@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Service\Expression\MailerInterface;
+use App\Service\Locator\Checkout;
 use App\Service\ServiceService;
 use App\Service\Tag\CasualGreetingHandler;
 use App\Service\Tag\GreetingHandlerInterface;
@@ -53,15 +54,34 @@ class ServiceController extends AbstractController
         return $this->json($mailer->describe());
     }
 
+    #[Route('/locator', name: 'locator', methods: ['GET'])]
+    public function getLocatorService(Checkout $checkout): JsonResponse
+    {
+        return $this->json([
+            'status' => $checkout->process('credit_card', 100)
+
+            /*
+             *  Un-comment this if using this config in config/services.yaml:
+             * 
+             *    App\Service\Locator\Checkout:
+             *      arguments: [!tagged_iterator 'app.payment_handler']
+             */
+
+            // 'status' => $checkout->process(100)
+        ]);
+    }
+
     //------------------
     // Setter injection
 
-    // If you use autowiring, add the #[Required] attribute to the setter and the 
-    // container calls it automatically when instantiating the service
-
-    // You can call the setter multiple times. This is particularly useful if the 
-    // method adds the dependency to a collection. You can then have a variable number
-    // of dependencies
+    /*
+     *  If you use autowiring, add the #[Required] attribute to the setter and the 
+     *  container calls it automatically when instantiating the service
+     *
+     *  You can call the setter multiple times. This is particularly useful if the 
+     *  method adds the dependency to a collection. You can then have a variable number
+     *  of dependencies
+     */
 
     /*
      *  You can also configure the method call explicitly using the calls key:
@@ -86,19 +106,21 @@ class ServiceController extends AbstractController
         $this->greeter = $greeter;
     }
 
-    // Expression arguments: service(), parameter(), env(), and the container variable.
-    //   GET /service/expressions
-    //
-    // Both mailers are instances of the demo class App\Service\Expression\Mailer (not Symfony's
-    // Mailer component). They receive the same values; only where the expressions are
-    // configured differs:
-    //
-    // $attributeMailer: the default autowired Mailer service. Its expressions are declared in
-    //   the constructor of src/Service/Expression/Mailer.php with #[Autowire(expression: '...')].
-    //
-    // $yamlMailer: the separate service 'app.expression_mailer'. Its expressions are declared
-    //   in config/services.yaml under that service id ('@=' prefix) and it is selected here
-    //   with #[Autowire(service: 'app.expression_mailer')].
+    /*
+     *  Expression arguments: service(), parameter(), env(), and the container variable.
+     *    GET /service/expressions
+     *
+     *  Both mailers are instances of the demo class App\Service\Expression\Mailer (not Symfony's
+     *  Mailer component). They receive the same values; only where the expressions are
+     *  configured differs:
+     *
+     *  $attributeMailer: the default autowired Mailer service. Its expressions are declared in
+     *    the constructor of src/Service/Expression/Mailer.php with #[Autowire(expression: '...')].
+     *
+     *  $yamlMailer: the separate service 'app.expression_mailer'. Its expressions are declared
+     *    in config/services.yaml under that service id ('@=' prefix) and it is selected here
+     *    with #[Autowire(service: 'app.expression_mailer')].
+     */
 
     #[Route('/expressions', name: 'expressions', methods: ['GET'])]
     public function showExpressions(

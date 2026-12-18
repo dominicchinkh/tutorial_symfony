@@ -340,6 +340,33 @@ services:
         factory: ['App\Service\Factory\MessageSenderFactory', 'createMessageSender']
         arguments: []
 
+    #-----------------------------
+    # Injecting a service locator
+
+    # Define the service locator as a stand-alone service and then inject it in the other services
+
+    app.payment_locator:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        arguments:
+            -
+                credit_card: '@App\Service\Locator\CreditCardPayment'
+                paypal: '@App\Service\Locator\PaypalPayment'
+
+    # When working with the services that have a certain service tag:
+    
+    App\Service\Locator\Checkout:
+        arguments: ['@app.payment_locator']
+
+    # If the service needs to loop over all the tagged services instead of getting only some of them
+
+        # App\Service\Locator\Checkout:
+        #     arguments: [!tagged_locator 'app.payment_handler']
+
+    # If the service needs to loop over all the tagged services instead of getting only some of them:
+
+        # App\Service\Locator\Checkout:
+        #     arguments: [!tagged_iterator 'app.payment_handler']
+
     #---------------------------------------
     # Injecting values based on expressions
 
