@@ -1,0 +1,6 @@
+# The acme_demo key matches AcmeDemoExtension::getAlias().
+# YamlFileLoader passes this section to the extension when the container compiles.
+acme_demo:
+    locale: es
+    name: Dominic
+    advanced: true
